@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <title>Focus Opgave – Desmos</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>html, body, #calc { margin: 0; width: 100%; height: 100%; overflow: hidden; }</style>
+</head>
+<body>
+  <div id="calc"></div>
+
+  <!-- Vervang de demo-sleutel door je eigen sleutel (gratis aan te vragen op https://www.desmos.com/my-api) -->
+  <script src="https://www.desmos.com/api/v1.13/calculator.js?apiKey=a2a47804f79f4270bf28ff98c9074b78"></script>
+  <script>
+    let calc = null;
+
+    function read() {
+      const h = location.hash.slice(1);
+      return h ? JSON.parse(decodeURIComponent(h)) : null;
+    }
+
+    function apply() {
+      let d;
+      try { d = read(); } catch (e) { console.error(e); return; }
+      if (!d) return;
+
+      if (!calc) {
+        // klein venster in de extensie: alleen grafiek; nieuw tabblad: met formulelijst en toetsenbord
+        const opts = d.tab
+          ? { projectorMode: true, expressionsCollapsed: false }
+          : { projectorMode: true, expressions: false, keypad: false, settingsMenu: false, border: false };
+        calc = Desmos.GraphingCalculator(document.getElementById("calc"), opts);
+      }
+      calc.setBlank();
+      calc.updateSettings({ degreeMode: !!d.degree });
+      calc.setExpressions(d.expressions);
+      calc.setGraphSettings({ xAxisLabel: d.xLabel, yAxisLabel: d.yLabel });
+      calc.setMathBounds(d.bounds);
+    }
+
+    addEventListener("hashchange", apply);
+    apply();
+  </script>
+</body>
+</html>
